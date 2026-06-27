@@ -1,30 +1,34 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Inter, Cairo, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ConfigProvider } from "@/components/config-provider";
 
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
 });
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
+const cairo = Cairo({
+  subsets: ["arabic", "latin"],
+  variable: "--font-cairo",
+  display: "swap",
+});
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "AutoPulse AI — Garage Management CRM",
   description:
-    "A modern CRM and operations dashboard for auto repair shops: work orders, customers, vehicles, inventory, revenue, and an AI assistant.",
+    "A modern bilingual CRM and operations dashboard for auto repair shops: work orders, customers, vehicles, inventory, revenue, and an AI assistant.",
   keywords: [
     "garage CRM",
     "auto shop software",
     "work orders",
+    "Kuwait",
     "repair shop dashboard",
-    "vehicle service",
-    "inventory",
   ],
 };
 
@@ -32,9 +36,9 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
+        className={`${inter.variable} ${cairo.variable} ${mono.variable} font-sans antialiased`}
       >
         <ConfigProvider>{children}</ConfigProvider>
       </body>

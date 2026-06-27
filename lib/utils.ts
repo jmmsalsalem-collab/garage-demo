@@ -5,18 +5,28 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatCurrency(n: number, opts?: { compact?: boolean }): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: opts?.compact ? 1 : 0,
-    notation: opts?.compact ? "compact" : "standard",
-  }).format(n);
+type Lang = "en" | "ar";
+
+/** Format an amount in Kuwaiti Dinar (KWD). */
+export function formatKWD(n: number, lang: Lang = "en"): string {
+  const digits = Math.abs(n) < 100 && !Number.isInteger(n) ? 1 : 0;
+  const num = n.toLocaleString(lang === "ar" ? "ar-KW" : "en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: digits,
+  });
+  return lang === "ar" ? `${num} د.ك` : `KD ${num}`;
 }
 
-export function formatDate(iso: string): string {
+// Back-compat alias used across the app.
+export const formatCurrency = formatKWD;
+
+export function formatNumber(n: number, lang: Lang = "en"): string {
+  return n.toLocaleString(lang === "ar" ? "ar-KW" : "en-US");
+}
+
+export function formatDate(iso: string, lang: Lang = "en"): string {
   const d = new Date(iso + "T00:00:00");
-  return d.toLocaleDateString("en-US", {
+  return d.toLocaleDateString(lang === "ar" ? "ar-KW" : "en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",

@@ -1,158 +1,149 @@
 "use client";
 
-import { useState } from "react";
-import { formatCurrency } from "@/lib/utils";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Cell,
+  PieChart,
+  Pie,
+} from "recharts";
+import { useConfig, useI18n } from "@/components/config-provider";
+import type { Lang } from "@/lib/i18n";
+import { formatKWD, formatNumber } from "@/lib/utils";
 
-// Palette for categorical charts (donut, mechanic bars). Brand color leads.
-const PALETTE = [
-  "rgb(var(--brand))",
-  "#f59e0b",
-  "#10b981",
-  "#3b82f6",
-  "#a855f7",
-  "#ec4899",
-  "#14b8a6",
-  "#ef4444",
-];
+// Refined, restrained palette for categorical charts. Brand leads.
+function palette(brand: string) {
+  return [brand, "#0F1117", "#64748B", "#94A3B8", "#CBD5E1", "#A8A29E", "#D6D3D1", "#E2E8F0"];
+}
 
-// ---- Vertical bar chart (revenue by week / by month) --------------------
-export function BarChart({
-  data,
-  height = 200,
-  currency = true,
+function ChartTooltip({
+  active,
+  payload,
+  label,
+  lang,
+  currency,
 }: {
-  data: { label: string; value: number }[];
-  height?: number;
+  active?: boolean;
+  payload?: Array<{ value: number }>;
+  label?: string;
+  lang: Lang;
   currency?: boolean;
 }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const max = Math.max(...data.map((d) => d.value), 1);
-
+  if (!active || !payload?.length) return null;
+  const v = payload[0].value;
   return (
-    <div className="w-full">
-      <div
-        className="flex items-end gap-3"
-        style={{ height }}
-        onMouseLeave={() => setHover(null)}
-      >
-        {data.map((d, i) => {
-          const h = Math.max((d.value / max) * (height - 28), 4);
-          const active = hover === i;
-          return (
-            <div
-              key={d.label}
-              className="group relative flex flex-1 flex-col items-center justify-end"
-              onMouseEnter={() => setHover(i)}
-            >
-              {active && (
-                <div className="absolute -top-1 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-steel-600 bg-steel-800 px-2.5 py-1 text-xs font-medium text-white shadow-lg">
-                  {currency ? formatCurrency(d.value) : d.value}
-                </div>
-              )}
-              <div
-                className="w-full max-w-[56px] rounded-t-md transition-all duration-200"
-                style={{
-                  height: h,
-                  background: active
-                    ? "rgb(var(--brand))"
-                    : "rgb(var(--brand) / 0.55)",
-                }}
-              />
-            </div>
-          );
-        })}
-      </div>
-      <div className="mt-2 flex gap-3">
-        {data.map((d) => (
-          <div
-            key={d.label}
-            className="flex-1 text-center text-xs text-zinc-500"
-          >
-            {d.label}
-          </div>
-        ))}
+    <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs shadow-pop">
+      {label && <div className="mb-0.5 font-medium text-gray-500">{label}</div>}
+      <div className="font-semibold text-gray-900 tnum">
+        {currency ? formatKWD(v, lang) : formatNumber(v, lang)}
       </div>
     </div>
   );
 }
 
-// ---- Donut chart (jobs by service type) ---------------------------------
-export function DonutChart({
+// ---- Vertical bars (revenue trends) -------------------------------------
+export function RevenueBars({
   data,
-  size = 180,
+  height = 240,
 }: {
-  data: { name: string; value: number }[];
-  size?: number;
+  data: { label: string; value: number }[];
+  height?: number;
 }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const total = data.reduce((s, d) => s + d.value, 0) || 1;
-  const r = size / 2;
-  const stroke = size * 0.16;
-  const radius = r - stroke / 2;
-  const circ = 2 * Math.PI * radius;
-
-  let offset = 0;
-  const segments = data.map((d, i) => {
-    const frac = d.value / total;
-    const seg = {
-      ...d,
-      color: PALETTE[i % PALETTE.length],
-      dash: frac * circ,
-      gap: circ - frac * circ,
-      rotation: (offset / total) * 360,
-      pct: Math.round(frac * 100),
-    };
-    offset += d.value;
-    return seg;
-  });
-
-  const focus = hover != null ? segments[hover] : null;
+  const { config } = useConfig();
+  const { lang } = useI18n();
+  const brand = config.primaryColor;
 
   return (
-    <div className="flex flex-col items-center gap-6">
-      <div className="relative shrink-0" style={{ width: size, height: size }}>
-        <svg width={size} height={size} className="-rotate-90">
-          {segments.map((s, i) => (
-            <circle
-              key={s.name}
-              cx={r}
-              cy={r}
-              r={radius}
-              fill="none"
-              stroke={s.color}
-              strokeWidth={hover === i ? stroke + 4 : stroke}
-              strokeDasharray={`${s.dash} ${s.gap}`}
-              strokeDashoffset={-(s.rotation / 360) * circ}
-              className="cursor-pointer transition-[stroke-width] duration-150"
-              onMouseEnter={() => setHover(i)}
-              onMouseLeave={() => setHover(null)}
-            />
-          ))}
-        </svg>
+    <div dir="ltr" style={{ width: "100%", height }}>
+      <ResponsiveContainer>
+        <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F3F5" />
+          <XAxis
+            dataKey="label"
+            tickLine={false}
+            axisLine={false}
+            tick={{ fill: "#9CA3AF", fontSize: 12 }}
+            dy={6}
+          />
+          <YAxis
+            tickLine={false}
+            axisLine={false}
+            width={44}
+            tick={{ fill: "#9CA3AF", fontSize: 12 }}
+            tickFormatter={(v) => (v >= 1000 ? `${v / 1000}k` : `${v}`)}
+          />
+          <Tooltip
+            cursor={{ fill: "rgba(0,0,0,0.03)" }}
+            content={<ChartTooltip lang={lang} currency />}
+          />
+          <Bar
+            dataKey="value"
+            radius={[6, 6, 0, 0]}
+            maxBarSize={48}
+            fill={brand}
+            isAnimationActive={false}
+          />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+// ---- Donut (jobs by service type) ---------------------------------------
+export function ServiceDonut({
+  data,
+  height = 240,
+}: {
+  data: { name: string; value: number }[];
+  height?: number;
+}) {
+  const { config } = useConfig();
+  const { lang } = useI18n();
+  const colors = palette(config.primaryColor);
+  const total = data.reduce((s, d) => s + d.value, 0);
+
+  return (
+    <div className="flex flex-col items-center gap-5">
+      <div dir="ltr" style={{ width: 180, height }} className="relative shrink-0">
+        <ResponsiveContainer>
+          <PieChart>
+            <Pie
+              data={data}
+              dataKey="value"
+              nameKey="name"
+              innerRadius={58}
+              outerRadius={84}
+              paddingAngle={2}
+              stroke="none"
+              isAnimationActive={false}
+            >
+              {data.map((_, i) => (
+                <Cell key={i} fill={colors[i % colors.length]} />
+              ))}
+            </Pie>
+            <Tooltip content={<ChartTooltip lang={lang} />} />
+          </PieChart>
+        </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-bold text-white">
-            {focus ? `${focus.pct}%` : total}
-          </span>
-          <span className="max-w-[80px] text-center text-[11px] leading-tight text-zinc-400">
-            {focus ? focus.name : "total jobs"}
-          </span>
+          <span className="text-2xl font-semibold text-gray-900 tnum">{total}</span>
+          <span className="text-[11px] text-gray-400">{lang === "ar" ? "مهمة" : "jobs"}</span>
         </div>
       </div>
 
       <ul className="grid w-full grid-cols-2 gap-x-6 gap-y-2">
-        {segments.map((s, i) => (
-          <li
-            key={s.name}
-            className="flex items-center gap-2 text-sm"
-            onMouseEnter={() => setHover(i)}
-            onMouseLeave={() => setHover(null)}
-          >
+        {data.map((d, i) => (
+          <li key={d.name} className="flex items-center gap-2 text-sm">
             <span
               className="h-2.5 w-2.5 shrink-0 rounded-sm"
-              style={{ background: s.color }}
+              style={{ background: colors[i % colors.length] }}
             />
-            <span className="truncate text-zinc-300">{s.name}</span>
-            <span className="ml-auto font-medium text-zinc-500">{s.value}</span>
+            <span className="truncate text-gray-600">{d.name}</span>
+            <span className="ms-auto font-medium text-gray-400 tnum">{d.value}</span>
           </li>
         ))}
       </ul>
@@ -160,30 +151,32 @@ export function DonutChart({
   );
 }
 
-// ---- Horizontal bar list (revenue by mechanic) --------------------------
-export function HBarList({
+// ---- Horizontal breakdown bars (by service / by mechanic) ---------------
+export function BreakdownBars({
   data,
 }: {
   data: { label: string; value: number; sub?: string }[];
 }) {
+  const { config } = useConfig();
+  const { lang } = useI18n();
   const max = Math.max(...data.map((d) => d.value), 1);
   return (
     <ul className="space-y-4">
-      {data.map((d, i) => (
+      {data.map((d) => (
         <li key={d.label}>
-          <div className="mb-1.5 flex items-center justify-between text-sm">
-            <span className="font-medium text-zinc-200">{d.label}</span>
-            <span className="text-zinc-400">
-              {formatCurrency(d.value)}
-              {d.sub && <span className="ml-2 text-zinc-600">{d.sub}</span>}
+          <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+            <span className="truncate font-medium text-gray-700">{d.label}</span>
+            <span className="shrink-0 text-gray-500 tnum">
+              {formatKWD(d.value, lang)}
+              {d.sub && <span className="ms-2 text-gray-400">{d.sub}</span>}
             </span>
           </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-steel-800">
+          <div className="h-2 overflow-hidden rounded-full bg-gray-100">
             <div
-              className="h-full rounded-full transition-all duration-500"
+              className="h-full rounded-full"
               style={{
                 width: `${(d.value / max) * 100}%`,
-                background: PALETTE[i % PALETTE.length],
+                background: config.primaryColor,
               }}
             />
           </div>

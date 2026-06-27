@@ -16,22 +16,22 @@ export function KpiCard({
 }) {
   const up = (delta ?? 0) >= 0;
   return (
-    <div className="rounded-2xl border border-steel-700/80 bg-steel-850 p-5 transition-colors hover:border-steel-600">
-      <div className="flex items-start justify-between">
-        <span className="text-sm text-zinc-400">{label}</span>
-        <span className="grid h-9 w-9 place-items-center rounded-lg border border-steel-600 bg-steel-800 text-brand">
-          <Icon className="h-[18px] w-[18px]" />
+    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-card sm:p-6">
+      <div className="flex items-center justify-between">
+        <span className="text-sm text-gray-500">{label}</span>
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-[rgb(var(--brand)/0.1)] text-brand">
+          <Icon className="h-4 w-4" />
         </span>
       </div>
-      <div className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-[26px]">
+      <div className="mt-3 text-2xl font-semibold tracking-tight text-gray-900 tnum sm:text-[28px]">
         {value}
       </div>
       <div className="mt-1.5 flex items-center gap-2 text-xs">
         {delta != null && (
           <span
             className={cn(
-              "inline-flex items-center gap-0.5 font-medium",
-              up ? "text-emerald-400" : "text-red-400",
+              "inline-flex items-center gap-0.5 font-medium tnum",
+              up ? "text-emerald-600" : "text-red-600",
             )}
           >
             {up ? (
@@ -42,7 +42,7 @@ export function KpiCard({
             {Math.abs(delta).toFixed(1)}%
           </span>
         )}
-        {hint && <span className="text-zinc-500">{hint}</span>}
+        {hint && <span className="text-gray-400">{hint}</span>}
       </div>
     </div>
   );

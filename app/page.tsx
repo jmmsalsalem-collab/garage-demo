@@ -1,96 +1,68 @@
-import {
-  DollarSign,
-  Wrench,
-  Car,
-  Receipt,
-  Smile,
-} from "lucide-react";
+"use client";
+
+import { DollarSign, Wrench, Car, Receipt, Smile } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { KpiCard } from "@/components/kpi-card";
 import { Card, CardHeader } from "@/components/ui/card";
-import { BarChart, DonutChart } from "@/components/charts";
+import { RevenueBars, ServiceDonut } from "@/components/charts";
 import { ActivityFeed } from "@/components/activity-feed";
 import { AskAiButton } from "@/components/ask-ai-button";
 import { NewWorkOrderButton } from "@/components/work-order-modal";
-import {
-  dashboardStats,
-  jobsByService,
-  WEEKLY_REVENUE,
-} from "@/lib/data";
-import { formatCurrency } from "@/lib/utils";
+import { useI18n } from "@/components/config-provider";
+import { dashboardStats, jobsByService, WEEKLY_REVENUE } from "@/lib/data";
+import { localizeService } from "@/lib/i18n";
+import { formatKWD, formatNumber } from "@/lib/utils";
 
 export default function DashboardPage() {
+  const { t, lang } = useI18n();
   const stats = dashboardStats();
-  const weekly = WEEKLY_REVENUE.map((w) => ({
-    label: w.week.replace("Week ", "W"),
+
+  const weekly = WEEKLY_REVENUE.map((w, i) => ({
+    label: lang === "ar" ? `أ${formatNumber(i + 1, lang)}` : `W${i + 1}`,
     value: w.amount,
   }));
+  const services = jobsByService().map((s) => ({
+    name: localizeService(s.name, lang),
+    value: s.value,
+  }));
+  const weeklyTotal = WEEKLY_REVENUE.reduce((s, w) => s + w.amount, 0);
 
   return (
     <AppShell
-      title="Dashboard"
-      subtitle="Friday, June 27, 2026 · Shop overview"
+      title={t("dashboard")}
+      subtitle={`${t("todayDate")} · ${t("shopOverview")}`}
       actions={<NewWorkOrderButton />}
     >
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <KpiCard
-          label="Revenue (June)"
-          value={formatCurrency(stats.monthRevenue)}
-          icon={DollarSign}
-          delta={stats.revenueDelta}
-          hint="vs May"
-        />
-        <KpiCard
-          label="Open Work Orders"
-          value={String(stats.openOrders)}
-          icon={Wrench}
-          hint="in progress + waiting"
-        />
-        <KpiCard
-          label="Cars In Shop"
-          value={String(stats.inShop)}
-          icon={Car}
-          hint="on the lot now"
-        />
-        <KpiCard
-          label="Avg Repair Value"
-          value={formatCurrency(stats.avgRepair)}
-          icon={Receipt}
-          delta={4.2}
-        />
-        <KpiCard
-          label="Satisfaction"
-          value={`${stats.satisfaction}%`}
-          icon={Smile}
-          delta={1.5}
-          hint="last 30 days"
-        />
+        <KpiCard label={t("revenueMonth")} value={formatKWD(stats.monthRevenue, lang)} icon={DollarSign} delta={stats.revenueDelta} hint={t("vsMay")} />
+        <KpiCard label={t("openWorkOrders")} value={formatNumber(stats.openOrders, lang)} icon={Wrench} hint={t("inProgressWaiting")} />
+        <KpiCard label={t("carsInShop")} value={formatNumber(stats.inShop, lang)} icon={Car} hint={t("onLotNow")} />
+        <KpiCard label={t("avgRepairValue")} value={formatKWD(stats.avgRepair, lang)} icon={Receipt} delta={4.2} />
+        <KpiCard label={t("satisfaction")} value={`${formatNumber(stats.satisfaction, lang)}%`} icon={Smile} delta={1.5} hint={t("last30Days")} />
       </div>
 
       {/* Charts */}
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader
-            title="Revenue by week"
-            subtitle="Current month"
+            title={t("revenueByWeek")}
+            subtitle={t("currentMonth")}
             action={
-              <span className="text-lg font-bold text-white">
-                {formatCurrency(
-                  WEEKLY_REVENUE.reduce((s, w) => s + w.amount, 0),
-                )}
+              <span className="text-lg font-semibold text-gray-900 tnum">
+                {formatKWD(weeklyTotal, lang)}
               </span>
             }
           />
           <div className="p-5">
-            <BarChart data={weekly} height={220} />
+            <RevenueBars data={weekly} height={220} />
           </div>
         </Card>
 
         <Card>
-          <CardHeader title="Jobs by service type" />
+          <CardHeader title={t("jobsByService")} />
           <div className="p-5">
-            <DonutChart data={jobsByService()} />
+            <ServiceDonut data={services} />
           </div>
         </Card>
       </div>
@@ -98,24 +70,21 @@ export default function DashboardPage() {
       {/* Activity */}
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader
-            title="Recent activity"
-            subtitle="Live shop events"
-          />
+          <CardHeader title={t("recentActivity")} subtitle={t("liveShopEvents")} />
           <div className="p-3">
             <ActivityFeed />
           </div>
         </Card>
 
         <Card>
-          <CardHeader title="Today at a glance" />
-          <div className="space-y-3 p-5 text-sm">
-            <Glance label="Appointments booked" value="9" />
-            <Glance label="Jobs completed" value="6" />
-            <Glance label="Cars picked up" value="4" />
-            <Glance label="Parts orders placed" value="3" />
-            <Glance label="Bays in use" value="5 / 6" />
-            <Glance label="Techs on shift" value="5" />
+          <CardHeader title={t("todayAtAGlance")} />
+          <div className="divide-y divide-gray-100 px-6 py-2 text-sm">
+            <Glance label={t("apptsBooked")} value={formatNumber(9, lang)} />
+            <Glance label={t("jobsCompleted")} value={formatNumber(6, lang)} />
+            <Glance label={t("carsPickedUp")} value={formatNumber(4, lang)} />
+            <Glance label={t("partsOrdered")} value={formatNumber(3, lang)} />
+            <Glance label={t("baysInUse")} value={`${formatNumber(5, lang)} / ${formatNumber(6, lang)}`} />
+            <Glance label={t("techsOnShift")} value={formatNumber(5, lang)} />
           </div>
         </Card>
       </div>
@@ -127,9 +96,9 @@ export default function DashboardPage() {
 
 function Glance({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between border-b border-steel-800 pb-3 last:border-0 last:pb-0">
-      <span className="text-zinc-400">{label}</span>
-      <span className="font-semibold text-white">{value}</span>
+    <div className="flex items-center justify-between py-2.5">
+      <span className="text-gray-500">{label}</span>
+      <span className="font-semibold text-gray-900 tnum">{value}</span>
     </div>
   );
 }

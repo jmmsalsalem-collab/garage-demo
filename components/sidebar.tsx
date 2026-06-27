@@ -12,47 +12,50 @@ import {
   Sparkles,
   Settings,
   Gauge,
+  type LucideIcon,
 } from "lucide-react";
-import { useConfig } from "@/components/config-provider";
+import { useConfig, useI18n } from "@/components/config-provider";
+import type { DictKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export const NAV = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/work-orders", label: "Work Orders", icon: ClipboardList },
-  { href: "/customers", label: "Customers", icon: Users },
-  { href: "/vehicles", label: "Vehicles", icon: Car },
-  { href: "/inventory", label: "Inventory", icon: Package },
-  { href: "/revenue", label: "Revenue", icon: TrendingUp },
-  { href: "/ai", label: "AI Assistant", icon: Sparkles, ai: true },
-  { href: "/settings", label: "Settings", icon: Settings },
+const NAV: { href: string; key: DictKey; icon: LucideIcon; ai?: boolean }[] = [
+  { href: "/", key: "dashboard", icon: LayoutDashboard },
+  { href: "/work-orders", key: "workOrders", icon: ClipboardList },
+  { href: "/customers", key: "customers", icon: Users },
+  { href: "/vehicles", key: "vehicles", icon: Car },
+  { href: "/inventory", key: "inventory", icon: Package },
+  { href: "/revenue", key: "revenue", icon: TrendingUp },
+  { href: "/ai", key: "aiAssistant", icon: Sparkles, ai: true },
+  { href: "/settings", key: "settings", icon: Settings },
 ];
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const { config, aiActive } = useConfig();
+  const { t } = useI18n();
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <div className="flex h-full flex-col bg-steel-900">
+    <div className="flex h-full flex-col bg-ink text-gray-400 scrollbar-dark">
       {/* Brand */}
-      <div className="flex h-16 items-center gap-2.5 border-b border-steel-800 px-5">
-        <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-brand-fg shadow-brand">
+      <div className="flex h-16 items-center gap-3 px-5">
+        <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-white">
           <Gauge className="h-5 w-5" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold leading-tight text-white">
+          <p className="truncate text-sm font-semibold leading-tight text-white">
             {config.businessName}
           </p>
-          <p className="text-[11px] leading-tight text-zinc-500">
-            Garage CRM
+          <p className="text-[11px] leading-tight text-gray-500">
+            {t("garageCRM")}
           </p>
         </div>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3">
         {NAV.map((item) => {
           const active = isActive(item.href);
           return (
@@ -61,32 +64,29 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               href={item.href}
               onClick={onNavigate}
               className={cn(
-                "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                 active
-                  ? "bg-brand/10 text-white"
-                  : "text-zinc-400 hover:bg-steel-800 hover:text-white",
+                  ? "bg-ink-800 text-white"
+                  : "text-gray-400 hover:bg-ink-800/60 hover:text-gray-200",
               )}
             >
-              <span
+              {active && (
+                <span className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-brand" />
+              )}
+              <item.icon
                 className={cn(
-                  "relative",
-                  active ? "text-brand" : "text-zinc-500 group-hover:text-zinc-300",
+                  "h-[18px] w-[18px]",
+                  active ? "text-white" : "text-gray-500 group-hover:text-gray-300",
                 )}
-              >
-                <item.icon className="h-[18px] w-[18px]" />
-              </span>
-              {item.label}
+              />
+              {t(item.key)}
               {item.ai && (
                 <span
                   className={cn(
-                    "ml-auto h-2 w-2 rounded-full",
-                    aiActive ? "bg-emerald-400" : "bg-zinc-600",
+                    "ms-auto h-2 w-2 rounded-full",
+                    aiActive ? "bg-emerald-400" : "bg-gray-600",
                   )}
-                  title={aiActive ? "AI active" : "AI inactive"}
                 />
-              )}
-              {active && !item.ai && (
-                <span className="ml-auto h-1.5 w-1.5 rounded-full bg-brand" />
               )}
             </Link>
           );
@@ -94,14 +94,14 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       {/* Footer / user */}
-      <div className="border-t border-steel-800 p-3">
-        <div className="flex items-center gap-3 rounded-lg px-3 py-2">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-steel-700 text-sm font-semibold text-zinc-200">
+      <div className="border-t border-ink-700 p-3">
+        <div className="flex items-center gap-3 rounded-lg px-2 py-1.5">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-ink-700 text-sm font-semibold text-gray-200">
             JT
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-white">Jordan Tate</p>
-            <p className="truncate text-xs text-zinc-500">Shop Owner</p>
+            <p className="truncate text-xs text-gray-500">{t("shopOwner")}</p>
           </div>
         </div>
       </div>
