@@ -3,25 +3,53 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Brand accent (orange-500) — overridden at runtime by Settings panel. */
+  --brand: 249 115 22;
+  --brand-fg: 255 255 255;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
   }
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply bg-steel-950 text-zinc-200 antialiased;
+    font-feature-settings: "ss01", "cv01";
+  }
+  ::selection {
+    background: rgb(var(--brand) / 0.3);
+  }
+  /* Custom scrollbar for the steel theme */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0b0d10;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2e3742;
+    border-radius: 9999px;
+    border: 2px solid #0b0d10;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3d4753;
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  /* Subtle radial glow used behind the hero. */
+  .brand-glow {
+    background: radial-gradient(
+      60% 60% at 50% 0%,
+      rgb(var(--brand) / 0.18) 0%,
+      transparent 70%
+    );
   }
 }
