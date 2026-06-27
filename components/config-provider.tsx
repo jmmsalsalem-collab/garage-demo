@@ -19,6 +19,8 @@ type ConfigContextValue = {
   setConfig: (next: GarageConfig) => void;
   reset: () => void;
   loaded: boolean;
+  /** AI assistant is "active" when enabled and a key has been entered. */
+  aiActive: boolean;
 };
 
 const ConfigContext = createContext<ConfigContextValue | null>(null);
@@ -35,7 +37,11 @@ function readStored(): GarageConfig {
     if (!raw) return DEFAULT_CONFIG;
     const parsed = JSON.parse(raw);
     // Merge so newly added default fields survive older saved blobs.
-    return { ...DEFAULT_CONFIG, ...parsed };
+    return {
+      ...DEFAULT_CONFIG,
+      ...parsed,
+      ai: { ...DEFAULT_CONFIG.ai, ...(parsed.ai ?? {}) },
+    };
   } catch {
     return DEFAULT_CONFIG;
   }
@@ -76,8 +82,12 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
     applyBrandColor(DEFAULT_CONFIG.primaryColor);
   };
 
+  const aiActive = config.ai.enabled && config.ai.apiKey.trim().length > 0;
+
   return (
-    <ConfigContext.Provider value={{ config, setConfig, reset, loaded }}>
+    <ConfigContext.Provider
+      value={{ config, setConfig, reset, loaded, aiActive }}
+    >
       {children}
     </ConfigContext.Provider>
   );

@@ -15,23 +15,17 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "AutoPulse AI — AI-Powered Auto Garage & Mechanic",
+  title: "AutoPulse AI — Garage Management CRM",
   description:
-    "Smarter diagnostics, honest repairs, and an AI mechanic that explains every step. Oil changes, brakes, diagnostics, tires, engine and AC service.",
+    "A modern CRM and operations dashboard for auto repair shops: work orders, customers, vehicles, inventory, revenue, and an AI assistant.",
   keywords: [
-    "auto garage",
-    "car repair",
-    "AI mechanic",
-    "oil change",
-    "brake repair",
-    "diagnostics",
+    "garage CRM",
+    "auto shop software",
+    "work orders",
+    "repair shop dashboard",
+    "vehicle service",
+    "inventory",
   ],
-  openGraph: {
-    title: "AutoPulse AI — AI-Powered Auto Garage",
-    description:
-      "Smarter diagnostics. Honest repairs. Your car, understood — powered by AI.",
-    type: "website",
-  },
 };
 
 export default function RootLayout({
